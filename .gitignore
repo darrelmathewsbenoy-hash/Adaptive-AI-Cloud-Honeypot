@@ -31,3 +31,9 @@ honeypot/cowrie.json
 
 # Generated investigation reports
 reports/
+# Local session snapshots and backups
+decoy_environments/session_environments_backup*.json
+
+# Test caches
+.pytest_cache/
+.coverage
