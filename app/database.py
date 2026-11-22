@@ -1,8 +1,9 @@
 
 import sqlite3
+from pathlib import Path
 from werkzeug.security import generate_password_hash, check_password_hash
 
-DATABASE = "users.db"
+DATABASE = Path(__file__).resolve().parent / "users.db"
 
 
 def get_connection():
