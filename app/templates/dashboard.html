@@ -159,7 +159,7 @@
         </div>
 
         <div class="card">
-            <h3>Latest AI Deception Level</h3>
+            <h3>Latest Command Deception Level</h3>
 
             <div class="value"
                 style="color:
@@ -196,7 +196,7 @@
     </div>
     
     <div class="section">
-        <h2>AI Threat Analysis</h2>
+        <h2>Hybrid Threat Analysis</h2>
 
         {% if threat_statistics is not none %}
 
@@ -353,7 +353,7 @@
                     <tr>
                         <th>Session ID</th>
                         <th>Environment</th>
-                        <th>Latest AI Risk</th>
+                        <th>Latest Hybrid Risk</th>
                         <th>Session Deception Level</th>
                         <th>Last Command</th>
                     </tr>
@@ -404,7 +404,7 @@
                 <tr>
                     <th>Session ID</th>
                     <th>Command</th>
-                    <th>AI Risk</th>
+                    <th>Hybrid Risk</th>
                     <th>Selected Environment</th>
                     <th>Deception Level</th>
                 </tr>
@@ -431,13 +431,13 @@
     <div class="section">
         <h2>System Information</h2>
 
-        <p>AI Detection Engine: Integration pending</p>
-        <p>Cowrie Honeypot: Integration pending</p>
-        <p>Adaptive Deception Engine: Integration pending</p>
+        <p>AI Detection Engine: Hybrid AI + rule-based command analysis</p>
+        <p>Cowrie Honeypot: {{ honeypot_status }}</p>
+        <p>Adaptive Deception Engine: Linux, database and web-server simulations</p>
 
         <p class="notice">
-            Dashboard values will be connected to
-            actual honeypot activity in the next stage.
+            Live command data is read from the local Cowrie Docker container.
+            Session deception state is read from the local monitor output.
         </p>
     </div>
 
