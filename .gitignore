@@ -28,3 +28,6 @@ decoy_environments/environment_state.json
 .DS_Store
 # Captured honeypot activity
 honeypot/cowrie.json
+
+# Generated investigation reports
+reports/

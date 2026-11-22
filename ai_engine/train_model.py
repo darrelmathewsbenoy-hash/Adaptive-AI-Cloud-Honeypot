@@ -1,6 +1,9 @@
 
 from pathlib import Path
 import joblib
+from evaluation_data import evaluation_data
+from fixed_test_data import fixed_test_data
+from training_data import training_data
 
 from sklearn.pipeline import Pipeline
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -11,47 +14,9 @@ from sklearn.metrics import classification_report
 # Folder containing this Python file
 AI_DIR = Path(__file__).resolve().parent
 
-# Example commands for training
-training_data = [
-    ("whoami", "LOW"),
-    ("pwd", "LOW"),
-    ("ls", "LOW"),
-    ("ls -la", "LOW"),
-    ("date", "LOW"),
-    ("hostname", "LOW"),
-    ("echo hello", "LOW"),
-    ("uptime", "LOW"),
-    ("clear", "LOW"),
-    ("exit", "LOW"),
-    ("uname -a", "LOW"),
-    ("id", "LOW"),
 
-    ("cat /etc/passwd", "MEDIUM"),
-    ("cat /etc/shadow", "MEDIUM"),
-    ("find / -name config", "MEDIUM"),
-    ("sudo -l", "MEDIUM"),
-    ("su root", "MEDIUM"),
-    ("chmod 777 file", "MEDIUM"),
-    ("ps aux", "MEDIUM"),
-    ("env", "MEDIUM"),
-    ("printenv", "MEDIUM"),
-    ("cat /etc/hosts", "MEDIUM"),
-    ("find /home -type f", "MEDIUM"),
-    ("ls /root", "MEDIUM"),
 
-    ("wget http://example.com/file", "HIGH"),
-    ("curl http://example.com/script", "HIGH"),
-    ("nc -l 4444", "HIGH"),
-    ("nmap 127.0.0.1", "HIGH"),
-    ("wget http://example.org/test", "HIGH"),
-    ("curl -O http://example.org/file", "HIGH"),
-    ("nc 127.0.0.1 4444", "HIGH"),
-    ("nmap -sV localhost", "HIGH"),
-    ("python -m http.server 8000", "HIGH"),
-    ("ssh root@192.0.2.10", "HIGH"),
-    ("scp file user@192.0.2.10:/tmp", "HIGH"),
-    ("curl -I http://example.com", "HIGH")
-]
+
 
 commands = [item[0] for item in training_data]
 labels = [item[1] for item in training_data]
@@ -83,6 +48,19 @@ model.fit(X_train, y_train)
 # Test the model
 predictions = model.predict(X_test)
 
+print("\nINDIVIDUAL TEST PREDICTIONS")
+print("-" * 60)
+
+for command, actual, predicted in zip(X_test, y_test, predictions):
+    status = "CORRECT" if actual == predicted else "INCORRECT"
+
+    print(f"Command: {command}")
+    print(f"Actual Risk: {actual}")
+    print(f"Predicted Risk: {predicted}")
+    print(f"Result: {status}")
+    print("-" * 60)
+
+
 print("\nADAPTIVE AI CLOUD HONEYPOT")
 print("Machine Learning Training Results")
 print("-" * 45)
@@ -92,6 +70,63 @@ print(classification_report(
     predictions,
     zero_division=0
 ))
+
+
+# Evaluate the model using separate, unseen commands
+eval_commands = [item[0] for item in evaluation_data]
+eval_labels = [item[1] for item in evaluation_data]
+
+eval_predictions = model.predict(eval_commands)
+
+print("\nSEPARATE EVALUATION RESULTS")
+print("-" * 45)
+
+print(classification_report(
+    eval_labels,
+    eval_predictions,
+    zero_division=0
+))
+
+print("\nINDIVIDUAL EVALUATION PREDICTIONS")
+print("-" * 45)
+
+for command, actual, predicted in zip(
+    eval_commands, eval_labels, eval_predictions
+):
+    status = "CORRECT" if actual == predicted else "INCORRECT"
+
+    print(f"{command}")
+    print(f"Expected: {actual} | Predicted: {predicted} | {status}")
+    print("-" * 45)
+
+# Fixed test evaluation
+fixed_commands = [item[0] for item in fixed_test_data]
+fixed_labels = [item[1] for item in fixed_test_data]
+
+fixed_predictions = model.predict(fixed_commands)
+
+print("\nFIXED TEST SET RESULTS")
+print("-" * 45)
+
+print(classification_report(
+    fixed_labels,
+    fixed_predictions,
+    zero_division=0
+))
+
+print("\nFIXED TEST INDIVIDUAL PREDICTIONS")
+print("-" * 45)
+
+for command, actual, predicted in zip(
+    fixed_commands, fixed_labels, fixed_predictions
+):
+    status = "CORRECT" if actual == predicted else "INCORRECT"
+
+    print(f"Command: {command}")
+    print(f"Expected: {actual}")
+    print(f"Predicted: {predicted}")
+    print(f"Result: {status}")
+    print("-" * 45)
 
 # Save the trained model
 model_path = AI_DIR / "threat_model.joblib"

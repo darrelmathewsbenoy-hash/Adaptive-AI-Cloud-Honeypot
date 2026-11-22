@@ -6,29 +6,54 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 LOG_FILE = BASE_DIR / "honeypot" / "cowrie.json"
 
 
+
 def select_environment(command):
     command = command.strip().lower()
 
-    if command in ("exit", "quit", "logout"):
+    if not command:
+        return "LINUX"
+
+    # Identify the actual command being executed
+    parts = command.split()
+    first_word = parts[0]
+
+    # Session-ending commands
+    if first_word in ("exit", "quit", "logout"):
         return None
 
-    database_keywords = [
-        "mysql", "mariadb", "postgres",
-        "psql", "sqlite", "select ",
-        "show databases", "show tables"
-    ]
+    # SQL statements
+    sql_commands = {
+        "select", "insert", "update", "delete",
+        "create", "drop", "alter", "use",
+        "describe", "desc", "truncate"
+    }
 
-    web_keywords = [
-        "curl", "wget", "http",
-        "apache", "nginx", "www"
-    ]
-
-    if any(keyword in command for keyword in database_keywords):
+    if first_word in sql_commands:
         return "DATABASE"
 
-    if any(keyword in command for keyword in web_keywords):
+    # Database client commands
+    database_clients = {
+        "mysql", "mariadb", "psql",
+        "sqlite3", "sqlite"
+    }
+
+    if first_word in database_clients:
+        return "DATABASE"
+
+    # SQL SHOW statements
+    if command.startswith(("show databases", "show tables")):
+        return "DATABASE"
+
+    # Web-related commands
+    web_commands = {
+        "curl", "wget", "apache2",
+        "apachectl", "nginx"
+    }
+
+    if first_word in web_commands:
         return "WEB SERVER"
 
+    # Everything else remains in the Linux environment
     return "LINUX"
 
 def select_deception_level(risk):

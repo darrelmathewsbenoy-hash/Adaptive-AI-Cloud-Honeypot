@@ -306,6 +306,8 @@ def get_threat_statistics(events):
     return statistics
 
 def get_high_risk_commands(events):
+    from ai_engine.security_rules import apply_security_rules
+
     model_file = BASE_DIR / "ai_engine" / "threat_model.joblib"
 
     try:
@@ -323,15 +325,19 @@ def get_high_risk_commands(events):
 
         predictions = model.predict(commands)
 
-        return sum(
-            1 for risk in predictions
-            if str(risk) == "HIGH"
-        )
+        high_count = 0
+
+        for command, prediction in zip(commands, predictions):
+            final_risk, _ = apply_security_rules(command, str(prediction))
+
+            if final_risk == "HIGH":
+                high_count += 1
+
+        return high_count
 
     except (OSError, ValueError, ImportError) as error:
         print("AI risk counting error:", error)
         return None
-
 @app.route("/")
 def home():
     return render_template("index.html")

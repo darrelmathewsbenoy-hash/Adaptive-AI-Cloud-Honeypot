@@ -3,6 +3,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from security_rules import apply_security_rules
 
 import joblib
 
@@ -88,10 +89,15 @@ try:
 
                 processed_events.add(event_id)
 
-                risk = model.predict([command])[0]
+                # Original machine learning prediction
+                ai_risk = model.predict([command])[0]
+
+                # Apply hybrid AI + security rules
+                risk, rule_reason = apply_security_rules(command, ai_risk)
+
+                # Select environment and deception level
                 environment = select_environment(command)
                 deception_level = select_deception_level(risk)
-
                 if environment is None:
                     print(f"Session-ending command ignored: {command}")
                     continue
@@ -136,7 +142,9 @@ try:
 
                 print(f"\nSession ID: {session_id or 'Unknown'}")
                 print(f"Command: {command}")
-                print(f"AI Predicted Risk: {risk}")
+                print(f"AI Predicted Risk: {ai_risk}")
+                print(f"Hybrid Final Risk: {risk}")
+                print(f"Security Rule: {rule_reason}")
                 print(f"Selected Environment: {environment}")
                 print(f"Command Deception Level: {deception_level}")
                 print(f"Session Deception Level: {session_deception_level}")
