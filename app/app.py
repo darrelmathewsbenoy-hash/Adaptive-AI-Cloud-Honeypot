@@ -36,6 +36,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 AI_DIR = BASE_DIR / "ai_engine"
 sys.path.insert(0, str(AI_DIR))
 
+from security_rules import apply_security_rules
+
 
 def get_live_cowrie_events():
     log_path = "/cowrie/cowrie-git/var/log/cowrie/cowrie.json"
@@ -166,6 +168,7 @@ def get_recent_activity(events):
 
         for event, risk in zip(recent_events, predictions):
             command = event["input"]
+            final_risk, _ = apply_security_rules(command, str(risk))
             session_id = event.get("session") or "Unknown"
 
             environment = select_environment(command)
@@ -179,9 +182,9 @@ def get_recent_activity(events):
             activities.append({
                 "session_id": session_id,
                 "command": command,
-                "risk": str(risk),
+                "risk": final_risk,
                 "environment": environment,
-                "deception_level": select_deception_level(str(risk))
+                "deception_level": select_deception_level(final_risk)
             })
 
 
@@ -294,8 +297,8 @@ def get_threat_statistics(events):
         model = joblib.load(model_file)
         predictions = model.predict(commands)
 
-        for prediction in predictions:
-            risk = str(prediction).upper()
+        for command, prediction in zip(commands, predictions):
+            risk, _ = apply_security_rules(command, str(prediction).upper())
 
             if risk in statistics:
                 statistics[risk] += 1
@@ -306,7 +309,6 @@ def get_threat_statistics(events):
     return statistics
 
 def get_high_risk_commands(events):
-    from ai_engine.security_rules import apply_security_rules
 
     model_file = BASE_DIR / "ai_engine" / "threat_model.joblib"
 
@@ -317,7 +319,8 @@ def get_high_risk_commands(events):
             event.get("input", "")
             for event in events
             if event.get("eventid") == "cowrie.command.input"
-            and event.get("input", "").strip()
+            and isinstance(event.get("input"), str)
+            and event["input"].strip()
         ]
 
         if not commands:
