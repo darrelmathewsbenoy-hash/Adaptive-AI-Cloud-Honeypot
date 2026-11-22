@@ -1,0 +1,447 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="10">
+    <title>Honeypot Security Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0b1220;
+            color: #e5e7eb;
+        }
+
+        header {
+            background: #111c30;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 23px;
+            color: #38bdf8;
+        }
+
+        .logout {
+            background: #ef4444;
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        .welcome {
+            margin-bottom: 30px;
+        }
+
+        .welcome h2 {
+            color: #f8fafc;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(220px, 1fr)
+            );
+            gap: 20px;
+        }
+
+        .card {
+            background: #17243a;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #29384f;
+        }
+
+        .card h3 {
+            color: #94a3b8;
+            font-size: 15px;
+            margin-top: 0;
+        }
+
+        .card .value {
+            font-size: 30px;
+            font-weight: bold;
+            color: #38bdf8;
+        }
+
+        .section {
+            background: #17243a;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 25px;
+        }
+
+        .section h2 {
+            margin-top: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 14px;
+            border-bottom: 1px solid #334155;
+        }
+
+        th {
+            color: #38bdf8;
+        }
+
+        .status {
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        .notice {
+            color: #fbbf24;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Adaptive AI Cloud Honeypot</h1>
+    <a class="logout" href="/logout">Logout</a>
+</header>
+
+<main>
+
+    <div class="welcome">
+        <h2>Welcome, {{ username }}!</h2>
+        <p>Authorised User Security Dashboard</p>
+        <p class="status">Dashboard Interface Ready</p>
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Attacker Commands</h3>
+            <div class="value">
+                {{ total_commands if total_commands is not none else '--' }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>High Risk Commands</h3>
+            <div class="value">
+                {{ high_risk_commands if high_risk_commands is not none else '--' }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Active Deception Environment</h3>
+            <div class="value">{{ environment }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Latest AI Deception Level</h3>
+
+            <div class="value"
+                style="color:
+                {% if deception_level == 'ADVANCED' %}
+                    #ef4444
+                {% elif deception_level == 'ENHANCED' %}
+                    #fbbf24
+                {% elif deception_level == 'BASIC' %}
+                    #4ade80
+                {% else %}
+                    #94a3b8
+                {% endif %};">
+
+                {{ deception_level }}
+
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Honeypot Status</h3>
+            <div class="value">{{ honeypot_status }}</div>
+        </div>
+
+    </div>
+    <div class="card">
+        <h3>Attacker Sessions</h3>
+        <h2>
+            {% if total_sessions is not none %}
+                {{ total_sessions }}
+            {% else %}
+                N/A
+            {% endif %}
+        </h2>
+    </div>
+    
+    <div class="section">
+        <h2>AI Threat Analysis</h2>
+
+        {% if threat_statistics is not none %}
+
+            <div class="cards">
+
+                <div class="card">
+                    <h3>Low Risk Commands</h3>
+                    <div class="value" style="color: #4ade80;">
+                        {{ threat_statistics["LOW"] }}
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Medium Risk Commands</h3>
+                    <div class="value" style="color: #fbbf24;">
+                        {{ threat_statistics["MEDIUM"] }}
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>High Risk Commands</h3>
+                    <div class="value" style="color: #ef4444;">
+                        {{ threat_statistics["HIGH"] }}
+                    </div>
+                </div>
+
+            </div>
+
+            <h3 style="margin-top: 30px;">AI Risk Distribution</h3>
+
+            {% set total_threats =
+                threat_statistics["LOW"]
+                + threat_statistics["MEDIUM"]
+                + threat_statistics["HIGH"]
+            %}
+
+            {% for risk, color in [
+                ("LOW", "#4ade80"),
+                ("MEDIUM", "#fbbf24"),
+                ("HIGH", "#ef4444")
+            ] %}
+
+            <div style="margin-bottom: 20px;">
+
+                <div style="display: flex;
+                            justify-content: space-between;
+                            margin-bottom: 8px;">
+                    <span>{{ risk }}</span>
+                    <span>{{ threat_statistics[risk] }} commands</span>
+                </div>
+
+                <div style="background: #0b1220;
+                            border-radius: 8px;
+                            height: 22px;
+                            overflow: hidden;">
+
+                    <div style="
+                        background: {{ color }};
+                        height: 100%;
+                        width: {{ (threat_statistics[risk] /
+                                total_threats * 100)
+                                if total_threats > 0 else 0 }}%;
+                        border-radius: 8px;">
+                    </div>
+
+                </div>
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="notice">
+                Threat statistics are currently unavailable.
+            </p>
+
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h2>Deception Level Statistics</h2>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Basic Deception Sessions</h3>
+                <div class="value" style="color: #4ade80;">
+                    {{ deception_statistics["BASIC"] }}
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Enhanced Deception Sessions</h3>
+                <div class="value" style="color: #fbbf24;">
+                    {{ deception_statistics["ENHANCED"] }}
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Advanced Deception Sessions</h3>
+                <div class="value" style="color: #ef4444;">
+                    {{ deception_statistics["ADVANCED"] }}
+                </div>
+            </div>
+
+            <h3 style="margin-top: 30px;">Session Deception Distribution</h3>
+
+            {% set total = deception_statistics["BASIC"]
+                        + deception_statistics["ENHANCED"]
+                        + deception_statistics["ADVANCED"] %}
+
+            {% for level, color in [
+                ("BASIC", "#4ade80"),
+                ("ENHANCED", "#fbbf24"),
+                ("ADVANCED", "#ef4444")
+            ] %}
+
+            <div style="margin-bottom: 20px;">
+
+                <div style="display: flex; justify-content: space-between;
+                            margin-bottom: 8px;">
+                    <span>{{ level }}</span>
+                    <span>{{ deception_statistics[level] }} sessions</span>
+                </div>
+
+                <div style="background: #0b1220;
+                            border-radius: 8px;
+                            height: 22px;
+                            overflow: hidden;">
+
+                    <div style="
+                        background: {{ color }};
+                        height: 100%;
+                        width: {{ (deception_statistics[level] / total * 100)
+                                if total > 0 else 0 }}%;
+                        border-radius: 8px;">
+                    </div>
+
+                </div>
+            </div>
+
+            {% endfor %}
+
+
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Attacker Session Details</h2>
+
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Session ID</th>
+                        <th>Environment</th>
+                        <th>Latest AI Risk</th>
+                        <th>Session Deception Level</th>
+                        <th>Last Command</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for attacker in session_details %}
+                    <tr>
+                        <td>{{ attacker.session_id }}</td>
+                        <td>{{ attacker.environment }}</td>
+                        <td>{{ attacker.risk }}</td>
+
+                        <td>
+                            {% if attacker.deception_level == 'ADVANCED' %}
+                                <span style="color: #ef4444; font-weight: bold;">
+                                    ADVANCED
+                                </span>
+                            {% elif attacker.deception_level == 'ENHANCED' %}
+                                <span style="color: #fbbf24; font-weight: bold;">
+                                    ENHANCED
+                                </span>
+                            {% elif attacker.deception_level == 'BASIC' %}
+                                <span style="color: #4ade80; font-weight: bold;">
+                                    BASIC
+                                </span>
+                            {% else %}
+                                {{ attacker.deception_level }}
+                            {% endif %}
+                        </td>
+
+                        <td>{{ attacker.last_command }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5">No attacker sessions recorded yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Recent Attacker Activity</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Session ID</th>
+                    <th>Command</th>
+                    <th>AI Risk</th>
+                    <th>Selected Environment</th>
+                    <th>Deception Level</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for activity in recent_activity %}
+                <tr>
+                    <td>{{ activity.session_id }}</td>
+                    <td>{{ activity.command }}</td>
+                    <td>{{ activity.risk }}</td>
+                    <td>{{ activity.environment }}</td>
+                    <td>{{ activity.deception_level }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5">No commands recorded yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>System Information</h2>
+
+        <p>AI Detection Engine: Integration pending</p>
+        <p>Cowrie Honeypot: Integration pending</p>
+        <p>Adaptive Deception Engine: Integration pending</p>
+
+        <p class="notice">
+            Dashboard values will be connected to
+            actual honeypot activity in the next stage.
+        </p>
+    </div>
+
+</main>
+
+</body>
+</html>

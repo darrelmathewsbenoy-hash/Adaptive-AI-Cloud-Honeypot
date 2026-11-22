@@ -1,0 +1,30 @@
+# Environment secrets
+.env
+.env.*
+
+# Python virtual environment
+venv/
+.venv/
+
+# Python temporary files
+__pycache__/
+*.pyc
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+*.log.*
+
+# AI-generated session data
+decoy_environments/session_environments.json
+decoy_environments/environment_state.json
+
+# Editor and system files
+.vscode/
+.DS_Store
+# Captured honeypot activity
+honeypot/cowrie.json

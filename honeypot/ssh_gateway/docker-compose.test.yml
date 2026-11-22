@@ -1,0 +1,28 @@
+
+services:
+  test-cowrie:
+    image: cowrie/cowrie:latest
+    networks:
+      private_network:
+        aliases:
+          - cowrie
+
+  test-gateway:
+    image: haproxy:3.2-alpine
+    ports:
+      - "127.0.0.1:2299:2222"
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    depends_on:
+      - test-cowrie
+    networks:
+      - public_network
+      - private_network
+
+networks:
+  public_network:
+    driver: bridge
+
+  private_network:
+    driver: bridge
+    internal: true

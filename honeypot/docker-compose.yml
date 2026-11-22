@@ -1,0 +1,53 @@
+
+services:
+  cowrie:
+    image: cowrie/cowrie:latest
+    container_name: adaptive-cowrie
+    restart: unless-stopped
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    volumes:
+      - cowrie-logs:/cowrie/cowrie-git/var/log/cowrie
+      - ./custom_commands/mysql.py:/cowrie/cowrie-git/src/cowrie/commands/mysql.py:ro
+      - ./custom_commands/__init__.py:/cowrie/cowrie-git/src/cowrie/commands/__init__.py:ro
+      - ./custom_commands/fake_curl.py:/cowrie/cowrie-git/src/cowrie/commands/fake_curl.py:ro
+      - ./custom_commands/adaptive_decision.py:/cowrie/cowrie-git/src/cowrie/commands/adaptive_decision.py:ro
+      - ./custom_commands/adaptive_uname.py:/cowrie/cowrie-git/src/cowrie/commands/adaptive_uname.py:ro
+      - ../decoy_environments/session_environments.json:/cowrie/session_environments.json:ro
+
+    networks:
+      - honeypot_private
+
+  ssh-gateway:
+    image: haproxy:3.2-alpine
+    container_name: adaptive-ssh-gateway
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:2222:2222"
+
+    volumes:
+      - ./ssh_gateway/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+
+    depends_on:
+      - cowrie
+
+    networks:
+      - honeypot_public
+      - honeypot_private
+
+volumes:
+  cowrie-logs:
+
+networks:
+  honeypot_public:
+    driver: bridge
+
+  honeypot_private:
+    driver: bridge
+    internal: true
