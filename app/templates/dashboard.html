@@ -398,11 +398,14 @@
 
     <div class="section">
         <h2>Recent Attacker Activity</h2>
+        <p class="notice">Source IP is recorded by Cowrie and may be a proxy or Docker address, not the original client IP.</p>
+        <div style="overflow-x: auto;">
 
         <table>
             <thead>
                 <tr>
                     <th>Session ID</th>
+                    <th>Attacker IP (Observed)</th>
                     <th>Command</th>
                     <th>Hybrid Risk</th>
                     <th>Selected Environment</th>
@@ -414,6 +417,7 @@
                 {% for activity in recent_activity %}
                 <tr>
                     <td>{{ activity.session_id }}</td>
+                    <td>{{ activity.source_ip }}</td>
                     <td>{{ activity.command }}</td>
                     <td>{{ activity.risk }}</td>
                     <td>{{ activity.environment }}</td>
@@ -421,11 +425,12 @@
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="5">No commands recorded yet.</td>
+                    <td colspan="6">No commands recorded yet.</td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
+        </div>
     </div>
 
     <div class="section">

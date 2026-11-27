@@ -181,6 +181,7 @@ def get_recent_activity(events):
 
             activities.append({
                 "session_id": session_id,
+                "source_ip": event.get("src_ip") or "Unknown",
                 "command": command,
                 "risk": final_risk,
                 "environment": environment,
