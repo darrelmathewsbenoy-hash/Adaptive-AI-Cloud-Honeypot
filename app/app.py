@@ -34,6 +34,8 @@ initialize_database()
 
 from private_cloud import cloud
 app.register_blueprint(cloud)
+from login_guard import guard, count_failures, record_failure, recent_alerts, activate, LIMIT
+app.register_blueprint(guard)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 AI_DIR = BASE_DIR / "ai_engine"
@@ -375,6 +377,9 @@ def register():
 def login():
 
     if request.method == "POST":
+        ip = request.remote_addr or "unknown"
+        if count_failures(ip) >= LIMIT:
+            return activate()
         username = request.form["username"].strip()
         password = request.form["password"]
 
@@ -392,7 +397,9 @@ def login():
 
             return redirect(url_for("cloud.index"))
 
-        return "Invalid username or password."
+        if record_failure(ip) >= LIMIT:
+            return activate()
+        return "Invalid username or password.", 401
 
     return render_template("login.html")
 
@@ -441,6 +448,7 @@ def dashboard():
         session_details=session_details,
         deception_statistics=deception_statistics,
         threat_statistics=threat_statistics,
+        web_login_alerts=recent_alerts(),
     )
 
 
