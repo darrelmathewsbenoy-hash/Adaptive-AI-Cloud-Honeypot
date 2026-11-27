@@ -446,6 +446,7 @@
         </p>
     </div>
 
+<div class="section"><h2>Web Login Security Alerts</h2><p>Suspected brute force: five failed attempts in 60 seconds. Observed IP may be shared. Times in UTC.</p><table><thead><tr><th>Observed IP</th><th>Time (UTC)</th><th>Failed attempts</th><th>Risk</th><th>Response</th></tr></thead><tbody>{% for ip, ts, attempts in web_login_alerts %}<tr><td>{{ ip }}</td><td>{{ ts }}</td><td>{{ attempts }}</td><td>HIGH</td><td>Login restricted; simulation offered</td></tr>{% else %}<tr><td colspan="5">No web login alerts.</td></tr>{% endfor %}</tbody></table></div>
 </main>
 
 </body>
