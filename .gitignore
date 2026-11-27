@@ -37,3 +37,6 @@ decoy_environments/session_environments_backup*.json
 # Test caches
 .pytest_cache/
 .coverage
+
+# Private user files
+private_user_storage/
