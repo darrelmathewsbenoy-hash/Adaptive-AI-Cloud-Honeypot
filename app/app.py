@@ -32,6 +32,9 @@ csrf.init_app(app)
 
 initialize_database()
 
+from private_cloud import cloud
+app.register_blueprint(cloud)
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 AI_DIR = BASE_DIR / "ai_engine"
 sys.path.insert(0, str(AI_DIR))
@@ -387,7 +390,7 @@ def login():
             if user["role"] == "admin":
                 return redirect(url_for("dashboard"))
 
-            return redirect(url_for("home"))
+            return redirect(url_for("cloud.index"))
 
         return "Invalid username or password."
 
