@@ -1,31 +1,31 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Login - Adaptive AI Honeypot</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adaptive Cloud | Sign in</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4f7;color:#182536;font:16px Arial,sans-serif}header{background:#172536;color:white;padding:22px 5%;font-weight:bold;font-size:21px}header span{color:#ffc06a}main{max-width:440px;margin:65px auto;padding:0 16px}.panel{background:white;border:1px solid #cbd2da;border-radius:8px;padding:32px;box-shadow:0 4px 16px #17253612}h1{font-size:26px;margin:0 0 12px}p{line-height:1.5;color:#465568}label{display:block;font-weight:bold;margin:20px 0 8px}input:not([type=hidden]){width:100%;padding:12px;border:1px solid #8795a5;border-radius:4px;font:inherit}input:focus{outline:2px solid #1873b8}button{width:100%;padding:13px;margin-top:24px;background:#ffb84d;color:#172536;border:1px solid #b87920;border-radius:5px;font:bold 16px Arial;cursor:pointer}a{color:#1265a5}footer{text-align:center;font-size:13px;color:#526174;margin:24px 0}.notice{font-size:13px;background:#eef3f8;padding:12px;border-radius:4px}
+</style>
 </head>
 <body>
-
-    <h1>User Login</h1>
-
-    <form method="POST">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <label>Username:</label>
-        <input type="text" name="username" required>
-
-        <br><br>
-
-        <label>Password:</label>
-        <input type="password" name="password" required>
-
-        <br><br>
-
-        <button type="submit">Login</button>
-    </form>
-
-    <p>Don't have an account?
-        <a href="/register">Register here</a>
-    </p>
-
+<header><span>Adaptive</span> Cloud Console</header>
+<main>
+<section class="panel">
+<h1>Sign in to your console</h1>
+<p>Access your Adaptive AI Cloud Honeypot project account.</p>
+<form method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="username">Project username</label>
+<input id="username" name="username" type="text" autocomplete="username" required>
+<label for="password">Project password</label>
+<input id="password" name="password" type="password" autocomplete="current-password" required>
+<button type="submit">Sign in</button>
+</form>
+<p>New to the project? <a href="{{ url_for('register') }}">Create an account</a></p>
+<p class="notice">Academic security demonstration. Not an AWS service. Use only your project account credentials.</p>
+</section>
+<footer>Adaptive AI Cloud Honeypot &middot; Academic project</footer>
+</main>
 </body>
 </html>
