@@ -1,11 +1,15 @@
 """Local demonstration of login throttling and synthetic workspace."""
 import sqlite3
 import time
+import sys
 from pathlib import Path
 from flask import Blueprint, session, redirect, url_for, render_template, request
 
 guard = Blueprint("login_guard", __name__)
 DB = Path(__file__).resolve().parent.parent / "login_security.sqlite3"
+sys.path.insert(0, str(DB.parent / "ai_engine"))
+from desktop_alerts import notify_security
+
 WINDOW = 60
 LIMIT = 5
 
@@ -28,7 +32,9 @@ def record_failure(ip):
         count = db.execute("SELECT count(*) FROM failures WHERE ip=?", (ip,)).fetchone()[0]
         if count == LIMIT:
             db.execute("INSERT INTO alerts VALUES (?,?,?)", (ip, now, count))
-        return count
+    if count == LIMIT:
+        notify_security("Repeated failed web logins detected. Check the security dashboard.")
+    return count
 
 def recent_alerts():
     with connect() as db:
