@@ -4,6 +4,8 @@ import sys
 import time
 from pathlib import Path
 from security_rules import apply_security_rules
+from desktop_alerts import notify_security
+from datetime import datetime, timezone
 
 import joblib
 
@@ -141,6 +143,15 @@ try:
                 )
 
                 print(f"\nSession ID: {session_id or 'Unknown'}")
+                if str(risk).upper() == "HIGH":
+                    try:
+                        age = (datetime.now(timezone.utc) - datetime.fromisoformat(
+                            event["timestamp"].replace("Z", "+00:00")
+                        )).total_seconds()
+                        if 0 <= age <= 60:
+                            notify_security("HIGH-risk SSH activity detected. Check the security dashboard.")
+                    except (KeyError, ValueError, TypeError):
+                        pass
                 print(f"Command: {command}")
                 print(f"AI Predicted Risk: {ai_risk}")
                 print(f"Hybrid Final Risk: {risk}")
